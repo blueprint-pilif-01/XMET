@@ -1,0 +1,25 @@
+{
+  "name": "XMET - Garduri și Porți din Aluminiu Premium",
+  "short_name": "XMET",
+  "description": "Configurator online pentru garduri și porți din aluminiu premium. Ofertă personalizată în 24 ore.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#FCD000",
+  "background_color": "#FFFFFF",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ],
+  "categories": [
+    "business",
+    "construction",
+    "shopping"
+  ],
+  "lang": "ro",
+  "dir": "ltr"
+}
+
