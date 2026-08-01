@@ -10,8 +10,8 @@ const LandingPage = () => {
   return (
     <main className="overflow-hidden">
       <HeroSection />
-      <AboutSection />
       <GallerySection />
+      <AboutSection />
       <ProcessSection />
       <TestimonialsSection />
       <CTASection />

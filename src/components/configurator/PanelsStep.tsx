@@ -3,6 +3,7 @@ import { Label } from '../ui/label'
 import { Input } from '../ui/input'
 import { LayoutGrid, Plus, Trash2, Calculator } from 'lucide-react'
 import { Button } from '../ui/button'
+import { calculateAreaSquareMeters, formatSquareMeters } from '../../lib/measurements'
 
 interface Props {
   formData: any
@@ -11,7 +12,7 @@ interface Props {
 
 interface Panel {
   id: string
-  count: number
+  count: number | string
   width: string
   height: string
 }
@@ -29,9 +30,9 @@ const PanelsStep = ({ formData, updateFormData }: Props) => {
   const addPanel = () => {
     const newPanel: Panel = {
       id: Date.now().toString(),
-      count: 1,
-      width: '2.5',
-      height: '1.8',
+      count: '',
+      width: '',
+      height: '',
     }
     updatePanels('panelsList', [...panels, newPanel])
   }
@@ -49,11 +50,8 @@ const PanelsStep = ({ formData, updateFormData }: Props) => {
 
   const calculateTotalArea = () => {
     return panels.reduce((total, panel) => {
-      const width = parseFloat(panel.width) || 0
-      const height = parseFloat(panel.height) || 0
-      const count = parseInt(panel.count.toString()) || 0
-      return total + width * height * count
-    }, 0).toFixed(2)
+      return total + calculateAreaSquareMeters(panel.width, panel.height, panel.count)
+    }, 0)
   }
 
   return (
@@ -73,7 +71,29 @@ const PanelsStep = ({ formData, updateFormData }: Props) => {
             type="checkbox"
             id="panelsEnabled"
             checked={formData.panels.enabled}
-            onChange={(e) => updatePanels('enabled', e.target.checked)}
+            onChange={(e) => {
+              const checked = e.target.checked
+              if (checked) {
+                // Create first panel automatically when enabling
+                updateFormData('panels', {
+                  ...formData.panels,
+                  enabled: true,
+                  panelsList: [{
+                    id: Date.now().toString(),
+                    count: '',
+                    width: '',
+                    height: '',
+                  }],
+                })
+              } else {
+                // Clear panels when disabling
+                updateFormData('panels', {
+                  ...formData.panels,
+                  enabled: false,
+                  panelsList: [],
+                })
+              }
+            }}
             className="w-6 h-6 text-yellow-500 rounded border-gray-300 focus:ring-yellow-500"
           />
           <label htmlFor="panelsEnabled" className="text-xl font-bold text-gray-900 cursor-pointer flex items-center gap-3">
@@ -107,7 +127,7 @@ const PanelsStep = ({ formData, updateFormData }: Props) => {
                       <Calculator className="w-5 h-5" />
                       <div>
                         <div className="text-xs text-gray-600">Suprafață totală</div>
-                        <div className="text-lg font-bold">{calculateTotalArea()} m²</div>
+                        <div className="text-lg font-bold">{formatSquareMeters(calculateTotalArea())}</div>
                       </div>
                     </div>
                   </div>
@@ -142,9 +162,18 @@ const PanelsStep = ({ formData, updateFormData }: Props) => {
                           type="number"
                           min="1"
                           step="1"
-                          placeholder="1"
+                          placeholder="ex: 5"
                           value={panel.count}
-                          onChange={(e) => updatePanel(panel.id, 'count', parseInt(e.target.value) || 1)}
+                          onChange={(e) => {
+                            const value = e.target.value === '' ? '' : parseInt(e.target.value)
+                            updatePanel(panel.id, 'count', value || 1)
+                          }}
+                          onBlur={(e) => {
+                            // Ensure we have at least 1 when user leaves the field
+                            if (!e.target.value || parseInt(e.target.value) < 1) {
+                              updatePanel(panel.id, 'count', 1)
+                            }
+                          }}
                           className="h-12"
                         />
                       </div>
@@ -152,21 +181,21 @@ const PanelsStep = ({ formData, updateFormData }: Props) => {
                       {/* Width */}
                       <div>
                         <Label htmlFor={`panel-width-${panel.id}`} className="mb-2 block text-sm font-semibold">
-                          Lățime (m)
+                          Lățime (mm)
                         </Label>
                         <div className="relative">
                           <Input
                             id={`panel-width-${panel.id}`}
                             type="number"
-                            min="0.5"
-                            step="0.1"
-                            placeholder="2.5"
+                            min="500"
+                            step="1"
+                            placeholder="ex: lățime"
                             value={panel.width}
                             onChange={(e) => updatePanel(panel.id, 'width', e.target.value)}
                             className="h-12 pr-10"
                           />
                           <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">
-                            m
+                            mm
                           </span>
                         </div>
                       </div>
@@ -174,21 +203,21 @@ const PanelsStep = ({ formData, updateFormData }: Props) => {
                       {/* Height */}
                       <div>
                         <Label htmlFor={`panel-height-${panel.id}`} className="mb-2 block text-sm font-semibold">
-                          Înălțime (m)
+                          Înălțime (mm)
                         </Label>
                         <div className="relative">
                           <Input
                             id={`panel-height-${panel.id}`}
                             type="number"
-                            min="0.5"
-                            step="0.1"
-                            placeholder="1.8"
+                            min="500"
+                            step="1"
+                            placeholder="ex: înălțime"
                             value={panel.height}
                             onChange={(e) => updatePanel(panel.id, 'height', e.target.value)}
                             className="h-12 pr-10"
                           />
                           <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">
-                            m
+                            mm
                           </span>
                         </div>
                       </div>
@@ -208,7 +237,7 @@ const PanelsStep = ({ formData, updateFormData }: Props) => {
                   {/* Panel Summary */}
                   <div className="mt-3 pt-3 border-t border-gray-200 text-sm text-gray-600">
                     Suprafață: <span className="font-bold text-gray-900">
-                      {(parseFloat(panel.width) * parseFloat(panel.height) * parseInt(panel.count.toString())).toFixed(2)} m²
+                      {formatSquareMeters(calculateAreaSquareMeters(panel.width, panel.height, panel.count))}
                     </span>
                   </div>
                 </motion.div>
@@ -224,41 +253,6 @@ const PanelsStep = ({ formData, updateFormData }: Props) => {
                 Adaugă Panouri
               </Button>
             </div>
-
-            {/* Quick presets */}
-            {panels.length === 0 && (
-              <div className="space-y-3">
-                <p className="text-sm text-gray-600 font-medium">Sau începe cu o configurație rapidă:</p>
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { name: 'Mic (20m)', count: 8, width: '2.5', height: '1.8' },
-                    { name: 'Mediu (30m)', count: 12, width: '2.5', height: '1.8' },
-                    { name: 'Mare (50m)', count: 20, width: '2.5', height: '2.0' },
-                    { name: 'Foarte Mare (100m)', count: 40, width: '2.5', height: '2.0' },
-                  ].map((preset) => (
-                    <button
-                      key={preset.name}
-                      onClick={() => {
-                        updatePanels('panelsList', [
-                          {
-                            id: Date.now().toString(),
-                            count: preset.count,
-                            width: preset.width,
-                            height: preset.height,
-                          },
-                        ])
-                      }}
-                      className="p-4 rounded-lg border-2 border-gray-200 hover:border-yellow-400 hover:bg-yellow-50 transition-all text-left"
-                    >
-                      <div className="font-bold text-gray-900">{preset.name}</div>
-                      <div className="text-xs text-gray-500 mt-1">
-                        {preset.count} panouri × {preset.width}m × {preset.height}m
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* Info Box */}
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">

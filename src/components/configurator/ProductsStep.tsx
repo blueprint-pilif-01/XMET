@@ -86,25 +86,25 @@ const ProductsStep = ({ formData, updateFormData }: Props) => {
             >
               <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-200">
                 <div>
-                  <Label htmlFor="pedestrianGateWidth" className="mb-2 block">Lățime (m)</Label>
+                  <Label htmlFor="pedestrianGateWidth" className="mb-2 block">Lățime (mm)</Label>
                   <Input
                     id="pedestrianGateWidth"
                     type="number"
-                    min="0.8"
-                    step="0.1"
-                    placeholder="1.0"
+                    min="800"
+                    step="1"
+                    placeholder="1000"
                     value={formData.products.pedestrianGateWidth}
                     onChange={(e) => updateProducts('pedestrianGateWidth', e.target.value)}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="pedestrianGateHeight" className="mb-2 block">Înălțime (m)</Label>
+                  <Label htmlFor="pedestrianGateHeight" className="mb-2 block">Înălțime (mm)</Label>
                   <Input
                     id="pedestrianGateHeight"
                     type="number"
-                    min="1.0"
-                    step="0.1"
-                    placeholder="1.8"
+                    min="1000"
+                    step="1"
+                    placeholder="1800"
                     value={formData.products.pedestrianGateHeight}
                     onChange={(e) => updateProducts('pedestrianGateHeight', e.target.value)}
                   />
@@ -180,25 +180,25 @@ const ProductsStep = ({ formData, updateFormData }: Props) => {
                 {/* Dimensions */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="carGateWidth" className="mb-2 block">Lățime (m)</Label>
+                    <Label htmlFor="carGateWidth" className="mb-2 block">Lățime (mm)</Label>
                     <Input
                       id="carGateWidth"
                       type="number"
-                      min="2.5"
-                      step="0.1"
-                      placeholder="4.0"
+                      min="2500"
+                      step="1"
+                      placeholder="4000"
                       value={formData.products.carGateWidth}
                       onChange={(e) => updateProducts('carGateWidth', e.target.value)}
                     />
                   </div>
                   <div>
-                    <Label htmlFor="carGateHeight" className="mb-2 block">Înălțime (m)</Label>
+                    <Label htmlFor="carGateHeight" className="mb-2 block">Înălțime (mm)</Label>
                     <Input
                       id="carGateHeight"
                       type="number"
-                      min="1.5"
-                      step="0.1"
-                      placeholder="1.8"
+                      min="1500"
+                      step="1"
+                      placeholder="1800"
                       value={formData.products.carGateHeight}
                       onChange={(e) => updateProducts('carGateHeight', e.target.value)}
                     />

@@ -49,7 +49,7 @@ const installationOptions = [
 const InstallationTimeStep = ({ formData, updateFormData }: Props) => {
   return (
     <div>
-      <h2 className="text-3xl font-bold text-gray-900 mb-2">Când dorești Instalația?</h2>
+      <h2 className="text-3xl font-bold text-gray-900 mb-2">Când dorești Instalarea?</h2>
       <p className="text-gray-600 mb-8">Selectează perioada în care vrei să finalizăm proiectul</p>
 
       <RadioGroup

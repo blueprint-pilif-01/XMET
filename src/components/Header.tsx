@@ -84,6 +84,14 @@ const Header = () => {
                   Acasă
                 </Link>
               )}
+              <a
+                href="https://xmet.ro"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm lg:text-base font-semibold text-yellow-600 border border-yellow-400 bg-yellow-50 hover:bg-yellow-100 px-4 py-2 rounded-lg transition-all duration-200"
+              >
+                Vezi Magazin
+              </a>
               <Link to="/configurator">
                 <Button size="lg" className="shadow-lg text-sm lg:text-base">
                   Configurator
@@ -91,15 +99,25 @@ const Header = () => {
               </Link>
             </nav>
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 text-gray-700 hover:text-yellow-500 transition-colors z-50"
-              aria-label={isMobileMenuOpen ? "Închide meniu" : "Deschide meniu"}
-              aria-expanded={isMobileMenuOpen}
-            >
-              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
+            {/* Mobile: Magazin button + hamburger */}
+            <div className="md:hidden flex items-center gap-3 z-50">
+              <a
+                href="https://xmet.ro"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-bold text-yellow-600 border border-yellow-400 bg-yellow-50 hover:bg-yellow-100 px-3 py-1.5 rounded-lg transition-all duration-200"
+              >
+                Vezi Magazin
+              </a>
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="p-2 text-gray-700 hover:text-yellow-500 transition-colors"
+                aria-label={isMobileMenuOpen ? "Închide meniu" : "Deschide meniu"}
+                aria-expanded={isMobileMenuOpen}
+              >
+                {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
           </div>
         </div>
       </motion.header>

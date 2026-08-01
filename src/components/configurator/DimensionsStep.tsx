@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { Label } from '../ui/label'
 import { Input } from '../ui/input'
 import { Ruler } from 'lucide-react'
+import { formatMillimeters } from '../../lib/measurements'
 
 interface Props {
   formData: any
@@ -30,21 +31,21 @@ const DimensionsStep = ({ formData, updateFormData }: Props) => {
         <div className="space-y-6">
           <div>
             <Label htmlFor="totalLength" className="text-lg font-semibold mb-3 block">
-              Lungime Totală Gard (metri)
+              Lungime Totală Gard (mm)
             </Label>
             <div className="relative">
               <Input
                 id="totalLength"
                 type="number"
-                min="1"
-                step="0.1"
-                placeholder="Ex: 50"
+                min="1000"
+                step="1"
+                placeholder="Ex: 50000"
                 value={formData.totalLength}
                 onChange={(e) => updateFormData('totalLength', e.target.value)}
                 className="text-lg h-14 pr-12"
               />
               <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 font-medium">
-                m
+                mm
               </span>
             </div>
             <p className="text-sm text-gray-500 mt-2">
@@ -56,7 +57,7 @@ const DimensionsStep = ({ formData, updateFormData }: Props) => {
           <div>
             <p className="text-sm text-gray-600 mb-3">Lungimi frecvente:</p>
             <div className="grid grid-cols-4 gap-2">
-              {[20, 30, 50, 100].map((length) => (
+              {[20000, 30000, 50000, 100000].map((length) => (
                 <button
                   key={length}
                   onClick={() => updateFormData('totalLength', length.toString())}
@@ -66,7 +67,7 @@ const DimensionsStep = ({ formData, updateFormData }: Props) => {
                       : 'border-gray-200 hover:border-yellow-300 text-gray-700'
                   }`}
                 >
-                  {length}m
+                  {formatMillimeters(length)}
                 </button>
               ))}
             </div>
@@ -85,4 +86,3 @@ const DimensionsStep = ({ formData, updateFormData }: Props) => {
 }
 
 export default DimensionsStep
-

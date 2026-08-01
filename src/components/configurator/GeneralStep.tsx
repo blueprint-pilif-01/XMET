@@ -16,6 +16,15 @@ const getTextColorClass = (hex: string) => {
   return brightness > 150 ? 'text-gray-900' : 'text-white'
 }
 
+const isLightColor = (hex: string) => {
+  const cleanedHex = hex.replace('#', '')
+  const r = parseInt(cleanedHex.substring(0, 2), 16)
+  const g = parseInt(cleanedHex.substring(2, 4), 16)
+  const b = parseInt(cleanedHex.substring(4, 6), 16)
+  const brightness = (r * 299 + g * 587 + b * 114) / 1000
+  return brightness > 200
+}
+
 const GeneralStep = ({ formData, updateFormData }: Props) => {
   const selectedColor = getRalColorById(formData.general.color) || null
 
@@ -40,27 +49,34 @@ const GeneralStep = ({ formData, updateFormData }: Props) => {
         transition={{ duration: 0.4 }}
         className="mb-10"
       >
-        <div
-          className="rounded-3xl p-8 sm:p-10 lg:p-12 shadow-2xl text-white relative overflow-hidden"
-          style={{
-            background: selectedColor
-              ? `linear-gradient(135deg, ${selectedColor.hex} 0%, ${selectedColor.hex}cc 100%)`
-              : 'linear-gradient(135deg, #1f2937 0%, #111827 100%)',
-          }}
-        >
-          <div className="absolute inset-0 bg-white/10 mix-blend-overlay pointer-events-none" />
-          <div className="relative">
-            <span className="uppercase tracking-[0.3em] text-xs sm:text-sm text-white/70 block mb-4">Culoare selectată</span>
-            <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black mb-3">
-              {selectedColor ? selectedColor.code : 'Alege o culoare din paletă'}
-            </h3>
-            <p className="text-base sm:text-lg text-white/80 max-w-2xl">
-              {selectedColor
-                ? `Nuanță: ${selectedColor.name}. Perfectă pentru un aspect elegant și rezistent în timp.`
-                : 'Toate culorile sunt tratate pentru exterior, rezistente la UV și intemperii.'}
-            </p>
-          </div>
-        </div>
+        {(() => {
+          const light = selectedColor ? isLightColor(selectedColor.hex) : false
+          return (
+            <div
+              className={`rounded-3xl p-8 sm:p-10 lg:p-12 shadow-2xl relative overflow-hidden ${light ? 'border border-gray-200' : ''}`}
+              style={{
+                background: selectedColor
+                  ? `linear-gradient(135deg, ${selectedColor.hex} 0%, ${selectedColor.hex}cc 100%)`
+                  : 'linear-gradient(135deg, #1f2937 0%, #111827 100%)',
+              }}
+            >
+              <div className="absolute inset-0 bg-white/10 mix-blend-overlay pointer-events-none" />
+              <div className="relative">
+                <span className={`uppercase tracking-[0.3em] text-xs sm:text-sm block mb-4 ${light ? 'text-gray-500' : 'text-white/70'}`}>Culoare selectată</span>
+                <h3 className={`text-3xl sm:text-4xl lg:text-5xl font-black mb-3 ${light ? 'text-gray-900' : 'text-white'}`}>
+                  {selectedColor ? (selectedColor.code || selectedColor.name) : 'Alege o culoare din paletă'}
+                </h3>
+                <p className={`text-base sm:text-lg max-w-2xl ${light ? 'text-gray-600' : 'text-white/80'}`}>
+                  {selectedColor
+                    ? selectedColor.code
+                      ? `Nuanță: ${selectedColor.name}. Perfectă pentru un aspect elegant și rezistent în timp.`
+                      : 'Perfectă pentru un aspect elegant și rezistent în timp.'
+                    : 'Toate culorile sunt tratate pentru exterior, rezistente la UV și intemperii.'}
+                </p>
+              </div>
+            </div>
+          )
+        })()}
       </motion.div>
 
       {/* Color Grid */}
@@ -80,7 +96,7 @@ const GeneralStep = ({ formData, updateFormData }: Props) => {
                 isSelected
                   ? 'ring-4 ring-offset-4 ring-blue-400 ring-offset-white scale-105 shadow-xl'
                   : 'hover:scale-[1.03] hover:shadow-lg'
-              }`}
+              } ${isLightColor(color.hex) ? 'border-2 border-gray-300' : ''}`}
               style={{ backgroundColor: color.hex }}
               type="button"
             >
@@ -93,10 +109,12 @@ const GeneralStep = ({ formData, updateFormData }: Props) => {
                   <Check className="w-4 h-4 text-white" />
                 </motion.div>
               )}
-              <span className={`text-xs sm:text-sm font-semibold uppercase tracking-widest ${textColorClass} opacity-90`}>
-                {color.code}
-              </span>
-              <span className={`text-sm sm:text-base font-bold mt-1 ${textColorClass}`}>
+              {color.code && (
+                <span className={`text-xs sm:text-sm font-semibold uppercase tracking-widest ${textColorClass} opacity-90`}>
+                  {color.code}
+                </span>
+              )}
+              <span className={`text-sm sm:text-base font-bold ${color.code ? 'mt-1' : ''} ${textColorClass}`}>
                 {color.name}
               </span>
             </motion.button>

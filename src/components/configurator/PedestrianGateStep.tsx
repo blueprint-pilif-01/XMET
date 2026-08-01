@@ -50,6 +50,35 @@ const PedestrianGateStep = ({ formData, updateFormData }: Props) => {
             exit={{ opacity: 0, height: 0 }}
             className="space-y-6 pt-6 border-t border-gray-200"
           >
+            {/* Quantity */}
+            <div>
+              <Label htmlFor="pedestrianGateQuantity" className="text-lg font-semibold mb-3 block">
+                Cantitate Porți Pietonale
+              </Label>
+              <Input
+                id="pedestrianGateQuantity"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="1"
+                value={formData.pedestrianGate.quantity}
+                onChange={(e) => {
+                  const value = e.target.value === '' ? '' : parseInt(e.target.value)
+                  updatePedestrianGate('quantity', value || 1)
+                }}
+                onBlur={(e) => {
+                  // Ensure we have at least 1 when user leaves the field
+                  if (!e.target.value || parseInt(e.target.value) < 1) {
+                    updatePedestrianGate('quantity', 1)
+                  }
+                }}
+                className="text-lg h-14 max-w-xs"
+              />
+              <p className="text-sm text-gray-500 mt-2">
+                Câte porți pietonale ai nevoie?
+              </p>
+            </div>
+
             {/* Visual Preview */}
             <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-8 text-center">
               <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-green-400 to-green-600 rounded-2xl mb-4">
@@ -63,90 +92,56 @@ const PedestrianGateStep = ({ formData, updateFormData }: Props) => {
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <Label htmlFor="pedestrianGateWidth" className="text-lg font-semibold mb-3 block">
-                  Lățime (metri)
+                  Lățime (mm)
                 </Label>
                 <div className="relative">
                   <Input
                     id="pedestrianGateWidth"
                     type="number"
-                    min="0.8"
-                    step="0.1"
-                    placeholder="Ex: 1.0"
+                    min="800"
+                    step="1"
+                    placeholder="Ex: 1000"
                     value={formData.pedestrianGate.width}
                     onChange={(e) => updatePedestrianGate('width', e.target.value)}
                     className="text-lg h-14 pr-12"
                   />
                   <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 font-medium">
-                    m
+                    mm
                   </span>
                 </div>
                 <p className="text-sm text-gray-500 mt-2">
                   Lățimea deschiderii pentru pietoni
                 </p>
-
-                {/* Quick presets */}
-                <div className="flex gap-2 mt-3">
-                  {[0.9, 1.0, 1.1, 1.2].map((value) => (
-                    <button
-                      key={value}
-                      onClick={() => updatePedestrianGate('width', value.toString())}
-                      className={`px-3 py-1 rounded-lg border-2 text-sm font-medium transition-all ${
-                        formData.pedestrianGate.width === value.toString()
-                          ? 'border-yellow-500 bg-yellow-50 text-yellow-700'
-                          : 'border-gray-200 hover:border-yellow-300'
-                      }`}
-                    >
-                      {value}m
-                    </button>
-                  ))}
-                </div>
               </div>
 
               <div>
                 <Label htmlFor="pedestrianGateHeight" className="text-lg font-semibold mb-3 block">
-                  Înălțime (metri)
+                  Înălțime (mm)
                 </Label>
                 <div className="relative">
                   <Input
                     id="pedestrianGateHeight"
                     type="number"
-                    min="1.0"
-                    step="0.1"
-                    placeholder="Ex: 1.8"
+                    min="1000"
+                    step="1"
+                    placeholder="Ex: 1800"
                     value={formData.pedestrianGate.height}
                     onChange={(e) => updatePedestrianGate('height', e.target.value)}
                     className="text-lg h-14 pr-12"
                   />
                   <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 font-medium">
-                    m
+                    mm
                   </span>
                 </div>
                 <p className="text-sm text-gray-500 mt-2">
                   Înălțimea porții pietonale
                 </p>
-
-                {/* Quick presets */}
-                <div className="flex gap-2 mt-3">
-                  {[1.5, 1.8, 2.0, 2.5].map((value) => (
-                    <button
-                      key={value}
-                      onClick={() => updatePedestrianGate('height', value.toString())}
-                      className={`px-3 py-1 rounded-lg border-2 text-sm font-medium transition-all ${
-                        formData.pedestrianGate.height === value.toString()
-                          ? 'border-yellow-500 bg-yellow-50 text-yellow-700'
-                          : 'border-gray-200 hover:border-yellow-300'
-                      }`}
-                    >
-                      {value}m
-                    </button>
-                  ))}
-                </div>
               </div>
             </div>
 
             {/* Opening Direction */}
             <div>
-              <Label className="text-lg font-semibold mb-4 block">Sens Deschidere Poartă</Label>
+              <Label className="text-lg font-semibold mb-4 block">Sens Deschidere Poartă (vedere din exterior)</Label>
               <RadioGroup
                 value={formData.pedestrianGate.openingDirection || 'stanga'}
                 onValueChange={(value) => updatePedestrianGate('openingDirection', value)}
@@ -237,7 +232,7 @@ const PedestrianGateStep = ({ formData, updateFormData }: Props) => {
             <div className="space-y-4">
               <div className="bg-green-50 border border-green-200 rounded-xl p-4">
                 <p className="text-sm text-green-900">
-                  <strong>Standard:</strong> Lățimea standard pentru o poartă pietonală este de 1.0m, iar înălțimea recomandată este de 1.8m.
+                  <strong>Standard:</strong> Lățimea standard pentru o poartă pietonală este de 1000 mm, iar înălțimea recomandată este de 1800 mm.
                 </p>
               </div>
 
@@ -261,4 +256,3 @@ const PedestrianGateStep = ({ formData, updateFormData }: Props) => {
 }
 
 export default PedestrianGateStep
-

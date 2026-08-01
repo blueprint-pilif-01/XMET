@@ -23,6 +23,7 @@ import {
   PEDESTRIAN_DIRECTION_LABELS,
   INSTALLATION_LABELS,
 } from '../../constants/configuratorLabels'
+import { formatDimensionPair, formatMillimeters } from '../../lib/measurements'
 
 interface Props {
   formData: any
@@ -34,6 +35,12 @@ const ContactInfo = ({ formData, updateFormData }: Props) => {
     label: string
     value: string
   }
+
+  const carGateDimensions = formatDimensionPair(formData.carGate?.width, formData.carGate?.height)
+  const pedestrianGateDimensions = formatDimensionPair(
+    formData.pedestrianGate?.width,
+    formData.pedestrianGate?.height
+  )
 
   type SummarySection = {
     key: string
@@ -50,16 +57,26 @@ const ContactInfo = ({ formData, updateFormData }: Props) => {
   const panelItems: SummaryItem[] = []
   if (formData.panels?.panelsList?.length) {
     formData.panels.panelsList.forEach((panel: any, index: number) => {
+      const dimensions = formatDimensionPair(panel.width, panel.height)
       panelItems.push({
         label: `Panou ${index + 1}`,
-        value: `${panel.count} × ${panel.width}m × ${panel.height}m`,
+        value: dimensions ? `${panel.count} buc. × ${dimensions}` : `${panel.count} buc.`,
       })
     })
-  } else if (formData.panels?.length && formData.panels?.height) {
-    panelItems.push({
-      label: 'Dimensiuni',
-      value: `${formData.panels.length}m lungime × ${formData.panels.height}m înălțime`,
-    })
+  } else if (formData.panels?.length || formData.panels?.height) {
+    const lengthLabel = formatMillimeters(formData.panels?.length)
+    const heightLabel = formatMillimeters(formData.panels?.height)
+    const dimensionParts = [
+      lengthLabel ? `${lengthLabel} lungime` : '',
+      heightLabel ? `${heightLabel} înălțime` : '',
+    ].filter(Boolean)
+
+    if (dimensionParts.length) {
+      panelItems.push({
+        label: 'Dimensiuni',
+        value: dimensionParts.join(' × '),
+      })
+    }
   }
 
   const summarySections: SummarySection[] = [
@@ -120,10 +137,10 @@ const ContactInfo = ({ formData, updateFormData }: Props) => {
               label: 'Tip',
               value: CAR_GATE_TYPE_LABELS[formData.carGate?.type] || 'Selectează tipul',
             },
-            formData.carGate?.width && formData.carGate?.height
+            carGateDimensions
               ? {
                   label: 'Dimensiuni',
-                  value: `${formData.carGate.width}m × ${formData.carGate.height}m`,
+                  value: carGateDimensions,
                 }
               : null,
             {
@@ -146,9 +163,7 @@ const ContactInfo = ({ formData, updateFormData }: Props) => {
         ? [
             {
               label: 'Dimensiuni',
-              value: formData.pedestrianGate?.width && formData.pedestrianGate?.height
-                ? `${formData.pedestrianGate.width}m × ${formData.pedestrianGate.height}m`
-                : 'Completează dimensiunile',
+              value: pedestrianGateDimensions || 'Completează dimensiunile',
             },
             {
               label: 'Deschidere',

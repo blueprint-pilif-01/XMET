@@ -115,7 +115,7 @@ const CTASection = () => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-xs sm:text-sm text-yellow-100">Locație</div>
-                  <div className="text-base sm:text-lg font-bold truncate">Locație: Sebiș, jud. Arad, România</div>
+                  <div className="text-base sm:text-lg font-bold truncate">Sebiș, jud. Arad, România</div>
                 </div>
               </motion.div>
             </div>
@@ -144,7 +144,7 @@ const CTASection = () => {
                 color: 'from-purple-400 to-purple-600',
               },
               {
-                title: 'Garanție 10 Ani',
+                title: 'Garanție 15 Ani pe Vopsea',
                 description: 'Investiție sigură, liniște pe termen lung',
                 icon: CheckCircle,
                 color: 'from-green-400 to-green-600',

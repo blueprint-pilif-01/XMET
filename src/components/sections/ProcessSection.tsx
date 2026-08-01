@@ -83,7 +83,7 @@ const ProcessSection = () => {
                 >
                   <motion.div
                     whileHover={{ scale: 1.05 }}
-                    className="glass-morphism rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 h-full hover:shadow-2xl transition-all duration-300"
+                    className="bg-white border border-gray-200 rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 h-full shadow-md hover:shadow-2xl transition-all duration-300"
                   >
                     {/* Step Number */}
                     <div className="absolute -top-3 -right-3 sm:-top-4 sm:-right-4 w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center shadow-lg">
@@ -118,7 +118,7 @@ const ProcessSection = () => {
           style={{ willChange: "opacity, filter" }}
           className="mt-8 sm:mt-12 lg:mt-16 text-center"
         >
-          <div className="glass-morphism rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 max-w-2xl mx-auto">
+            <div className="bg-white border border-gray-200 shadow-md rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 max-w-2xl mx-auto">
             <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">
               Hai să Începem Proiectul Tău
             </h3>

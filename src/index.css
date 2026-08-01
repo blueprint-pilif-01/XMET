@@ -91,3 +91,23 @@ html {
   background: #e0bc00;
 }
 
+/* Gate Visualization SVG Styles */
+.gate-visualization-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ensure SVG scales properly on all devices */
+.gate-visualization-container > div {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

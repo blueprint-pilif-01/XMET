@@ -51,7 +51,7 @@ const HeroSection = () => {
             >
               <div className="flex items-center gap-2 glass-morphism px-3 sm:px-4 py-2 sm:py-3 rounded-full">
                 <Shield className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500 flex-shrink-0" />
-                <span className="text-xs sm:text-sm font-medium whitespace-nowrap">Garanție 10 ani</span>
+                <span className="text-xs sm:text-sm font-medium whitespace-nowrap">Garanție 15 ani pe vopsea</span>
               </div>
               <div className="flex items-center gap-2 glass-morphism px-3 sm:px-4 py-2 sm:py-3 rounded-full">
                 <Award className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500 flex-shrink-0" />
@@ -98,9 +98,9 @@ const HeroSection = () => {
             <div className="relative glass-morphism rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl mx-4 sm:mx-0">
               <div className="aspect-[4/5] relative overflow-hidden">
                 <img 
-                  src="/hero.png" 
+                  src="/20250320100254_P1199587.jpg"
                   alt="Garduri și Porți din Aluminiu XMET - Soluții Premium Personalizate"
-                  className="absolute inset-0 w-full h-full object-cover object-left object-top scale-150 translate-x-24"
+                  className="absolute inset-0 w-full h-full object-cover object-center"
                   loading="eager"
                 />
                 {/* Optional overlay for better text readability if needed */}

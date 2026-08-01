@@ -1,11 +1,17 @@
+export const MODEL_TYPE_LABELS: Record<string, string> = {
+  orizontal: 'Model Orizontal',
+  vertical: 'Model Vertical',
+}
+
 export const LAMELLA_SHAPE_LABELS: Record<string, string> = {
   rectangulara: 'Lamelă Rectangulară',
   romboid: 'Lamelă Romboid',
+  jaluzea: 'Jaluzea',
 }
 
 export const LAMELLA_SPACING_LABELS: Record<string, string> = {
-  mica: 'Mică (0-4mm)',
-  mare: 'Mare (5-8mm)',
+  mica: 'Mică (0-40mm)',
+  mare: 'Mare (50-80mm)',
 }
 
 export const CAR_GATE_TYPE_LABELS: Record<string, string> = {

@@ -12,6 +12,7 @@ import {
   PEDESTRIAN_DIRECTION_LABELS,
   INSTALLATION_LABELS,
 } from '../../constants/configuratorLabels'
+import { formatDimensionPair } from '../../lib/measurements'
 
 interface Props {
   formData: any
@@ -28,23 +29,20 @@ const SuccessScreen = ({ formData }: Props) => {
   const panelsEnabled = Boolean(formData?.panels?.enabled)
   const panelList = formData?.panels?.panelsList || []
   const hasPanelList = panelsEnabled && panelList.length > 0
-  const panelsGeneralDimensions =
-    panelsEnabled && formData?.panels?.length && formData?.panels?.height
-      ? `${formData.panels.length}m × ${formData.panels.height}m`
-      : null
+  const rawPanelsGeneralDimensions = formatDimensionPair(formData?.panels?.length, formData?.panels?.height)
+  const panelsGeneralDimensions = panelsEnabled && rawPanelsGeneralDimensions ? rawPanelsGeneralDimensions : null
 
   const carGateEnabled = Boolean(formData?.carGate?.enabled)
   const carGateType = CAR_GATE_TYPE_LABELS[formData?.carGate?.type] || formData?.carGate?.type || 'Neselectat'
-  const carGateDimensions =
-    formData?.carGate?.width && formData?.carGate?.height
-      ? `${formData.carGate.width}m × ${formData.carGate.height}m`
-      : 'Dimensiuni în curs de stabilire'
+  const rawCarGateDimensions = formatDimensionPair(formData?.carGate?.width, formData?.carGate?.height)
+  const carGateDimensions = rawCarGateDimensions || 'Dimensiuni în curs de stabilire'
 
   const pedestrianGateEnabled = Boolean(formData?.pedestrianGate?.enabled)
-  const pedestrianGateDimensions =
-    formData?.pedestrianGate?.width && formData?.pedestrianGate?.height
-      ? `${formData.pedestrianGate.width}m × ${formData.pedestrianGate.height}m`
-      : 'Dimensiuni în curs de stabilire'
+  const rawPedestrianGateDimensions = formatDimensionPair(
+    formData?.pedestrianGate?.width,
+    formData?.pedestrianGate?.height
+  )
+  const pedestrianGateDimensions = rawPedestrianGateDimensions || 'Dimensiuni în curs de stabilire'
   const pedestrianGateDirection =
     PEDESTRIAN_DIRECTION_LABELS[formData?.pedestrianGate?.openingDirection] ||
     formData?.pedestrianGate?.openingDirection ||
@@ -57,7 +55,7 @@ const SuccessScreen = ({ formData }: Props) => {
     // Trigger confetti animation
     const duration = 3000
     const animationEnd = Date.now() + duration
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 }
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0, useWorker: false, disableForReducedMotion: true }
 
     function randomInRange(min: number, max: number) {
       return Math.random() * (max - min) + min
@@ -153,7 +151,7 @@ const SuccessScreen = ({ formData }: Props) => {
                   {hasPanelList ? (
                     panelList.map((panel: any, index: number) => (
                       <div key={panel.id || index}>
-                        Panou {index + 1}: {panel.count} × {panel.width}m × {panel.height}m
+                        Panou {index + 1}: {panel.count} buc. × {formatDimensionPair(panel.width, panel.height) || 'dimensiuni indisponibile'}
                       </div>
                     ))
                   ) : (

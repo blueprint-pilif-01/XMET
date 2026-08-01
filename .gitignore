@@ -23,3 +23,14 @@ dist-ssr
 *.sln
 *.sw?
 
+# Environment files and private credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+client_secret*.json
+*credentials*.json
+*.pem
+*.key
+*.p12
+*.pfx

@@ -46,8 +46,8 @@ const AboutSection = () => {
           {[
             { number: '14+', label: 'Ani Experiență', icon: Award, color: 'from-purple-400 to-purple-600' },
             { number: '500+', label: 'Clienți Mulțumiți', icon: Users, color: 'from-blue-400 to-blue-600' },
-            { number: '1000+', label: 'Proiecte Finalizate', icon: Hammer, color: 'from-yellow-400 to-yellow-600' },
-            { number: '10', label: 'Ani Garanție', icon: Star, color: 'from-green-400 to-green-600' },
+            { number: '500+', label: 'Proiecte Finalizate', icon: Hammer, color: 'from-yellow-400 to-yellow-600' },
+            { number: '15', label: 'Ani Garanție pe Vopsea', icon: Star, color: 'from-green-400 to-green-600' },
           ].map((stat, index) => {
             const Icon = stat.icon
             return (

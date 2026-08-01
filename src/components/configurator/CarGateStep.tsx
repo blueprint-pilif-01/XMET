@@ -50,6 +50,35 @@ const CarGateStep = ({ formData, updateFormData }: Props) => {
             exit={{ opacity: 0, height: 0 }}
             className="space-y-6 pt-6 border-t border-gray-200"
           >
+            {/* Quantity */}
+            <div>
+              <Label htmlFor="carGateQuantity" className="text-lg font-semibold mb-3 block">
+                Cantitate Porți Auto
+              </Label>
+              <Input
+                id="carGateQuantity"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="1"
+                value={formData.carGate.quantity}
+                onChange={(e) => {
+                  const value = e.target.value === '' ? '' : parseInt(e.target.value)
+                  updateCarGate('quantity', value || 1)
+                }}
+                onBlur={(e) => {
+                  // Ensure we have at least 1 when user leaves the field
+                  if (!e.target.value || parseInt(e.target.value) < 1) {
+                    updateCarGate('quantity', 1)
+                  }
+                }}
+                className="text-lg h-14 max-w-xs"
+              />
+              <p className="text-sm text-gray-500 mt-2">
+                Câte porți auto ai nevoie?
+              </p>
+            </div>
+
             {/* Type Selection */}
             <div>
               <Label className="text-lg font-semibold mb-4 block">Tip Poartă</Label>
@@ -96,84 +125,85 @@ const CarGateStep = ({ formData, updateFormData }: Props) => {
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <Label htmlFor="carGateWidth" className="text-lg font-semibold mb-3 block">
-                  Lățime (metri)
+                  Lățime (mm)
                 </Label>
                 <div className="relative">
                   <Input
                     id="carGateWidth"
                     type="number"
-                    min="2.5"
-                    step="0.1"
-                    placeholder="Ex: 4.0"
+                    min="2500"
+                    step="1"
+                    placeholder="Ex: 4000"
                     value={formData.carGate.width}
                     onChange={(e) => updateCarGate('width', e.target.value)}
                     className="text-lg h-14 pr-12"
                   />
                   <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 font-medium">
-                    m
+                    mm
                   </span>
                 </div>
                 <p className="text-sm text-gray-500 mt-2">
                   Lățimea deschiderii pentru vehicule
                 </p>
-
-                {/* Quick presets */}
-                <div className="flex gap-2 mt-3">
-                  {[3.5, 4.0, 4.5, 5.0].map((value) => (
-                    <button
-                      key={value}
-                      onClick={() => updateCarGate('width', value.toString())}
-                      className={`px-3 py-1 rounded-lg border-2 text-sm font-medium transition-all ${
-                        formData.carGate.width === value.toString()
-                          ? 'border-yellow-500 bg-yellow-50 text-yellow-700'
-                          : 'border-gray-200 hover:border-yellow-300'
-                      }`}
-                    >
-                      {value}m
-                    </button>
-                  ))}
-                </div>
               </div>
 
               <div>
                 <Label htmlFor="carGateHeight" className="text-lg font-semibold mb-3 block">
-                  Înălțime (metri)
+                  Înălțime (mm)
                 </Label>
                 <div className="relative">
                   <Input
                     id="carGateHeight"
                     type="number"
-                    min="1.5"
-                    step="0.1"
-                    placeholder="Ex: 1.8"
+                    min="1500"
+                    step="1"
+                    placeholder="Ex: 1800"
                     value={formData.carGate.height}
                     onChange={(e) => updateCarGate('height', e.target.value)}
                     className="text-lg h-14 pr-12"
                   />
                   <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 font-medium">
-                    m
+                    mm
                   </span>
                 </div>
                 <p className="text-sm text-gray-500 mt-2">
                   Înălțimea porții auto
                 </p>
+              </div>
+            </div>
 
-                {/* Quick presets */}
-                <div className="flex gap-2 mt-3">
-                  {[1.5, 1.8, 2.0, 2.5].map((value) => (
-                    <button
-                      key={value}
-                      onClick={() => updateCarGate('height', value.toString())}
-                      className={`px-3 py-1 rounded-lg border-2 text-sm font-medium transition-all ${
-                        formData.carGate.height === value.toString()
-                          ? 'border-yellow-500 bg-yellow-50 text-yellow-700'
-                          : 'border-gray-200 hover:border-yellow-300'
-                      }`}
-                    >
-                      {value}m
-                    </button>
-                  ))}
+            {/* Pedestrian Gate Embedded */}
+            <div>
+              <Label className="text-lg font-semibold mb-4 block">Opțiuni Speciale</Label>
+              <div className="glass-morphism bg-white/50 rounded-xl p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex-1">
+                    <h4 className="text-lg font-bold text-gray-900 mb-1">Poartă Pietonală Încastrată în Poarta Auto</h4>
+                    <p className="text-sm text-gray-600">
+                      Adaugă o ușă pietonală integrată în poarta auto pentru acces facil
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    id="embeddedPedestrianGate"
+                    checked={formData.carGate.embeddedPedestrianGate}
+                    onChange={(e) => updateCarGate('embeddedPedestrianGate', e.target.checked)}
+                    className="w-6 h-6 text-yellow-500 rounded border-gray-300 focus:ring-yellow-500"
+                  />
                 </div>
+                {formData.carGate.embeddedPedestrianGate && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    className="pt-4 border-t border-gray-200"
+                  >
+                    <div className="bg-blue-50 rounded-lg p-4">
+                      <p className="text-sm text-blue-900">
+                        <strong>Avantaje:</strong> Permite accesul pietonal fără a fi nevoie să deschizi întreaga poartă auto. Dimensiunea wicket-ului va fi optimizată în funcție de dimensiunea totală a porții auto.
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
               </div>
             </div>
 
@@ -215,7 +245,7 @@ const CarGateStep = ({ formData, updateFormData }: Props) => {
             {/* Info Box */}
             <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
               <p className="text-sm text-purple-900">
-                <strong>Recomandare:</strong> Pentru accesul confortabil al vehiculelor, recomandăm o lățime minimă de 3.5m și înălțime de 1.8m.
+                <strong>Recomandare:</strong> Pentru accesul confortabil al vehiculelor, recomandăm o lățime minimă de 3500 mm și înălțime de 1800 mm.
               </p>
             </div>
           </motion.div>
