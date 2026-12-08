@@ -9,8 +9,15 @@ console.log('🔧 XMET Configurator v3.0 - SMTP Email with PHPMailer - Build: ' 
 
 initAnalytics()
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const root = document.getElementById("root")!;
+const application = (
   <React.StrictMode>
     <App />
-  </React.StrictMode>,
-)
+  </React.StrictMode>
+);
+const path = window.location.pathname.replace(/\/index\.html$/, "").replace(/\/+$/, "") || "/";
+if (root.dataset.renderedRoute === path) {
+  ReactDOM.hydrateRoot(root, application);
+} else {
+  ReactDOM.createRoot(root).render(application);
+}

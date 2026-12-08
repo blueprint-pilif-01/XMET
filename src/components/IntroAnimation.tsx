@@ -28,6 +28,7 @@ const IntroAnimation = () => {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: "easeInOut" }}
+          data-site-intro=""
           className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden"
           style={{
             background: 'linear-gradient(135deg, #ffffff 0%, #fef3c7 50%, #ffffff 100%)'
