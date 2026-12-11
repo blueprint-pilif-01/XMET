@@ -34,3 +34,4 @@ client_secret*.json
 *.key
 *.p12
 *.pfx
+xmet-smtp-password

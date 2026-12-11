@@ -1,24 +1,10 @@
 <?php
 /**
  * XMET Contact Form Email Handler with SMTP
- * Sends configurator form submissions via Gmail SMTP
+ * Sends configurator form submissions via Hostico SMTP
  */
 
-// Enable error reporting for debugging
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-ini_set('log_errors', 1);
-
-// Log file for debugging (if server allows)
-$logFile = __DIR__ . '/email-debug.log';
-
-function logDebug($message) {
-    global $logFile;
-    $timestamp = date('Y-m-d H:i:s');
-    @file_put_contents($logFile, "[$timestamp] $message\n", FILE_APPEND);
-}
-
-logDebug("=== Email request started ===");
+ini_set('display_errors', '0');
 
 // Load PHPMailer
 require_once __DIR__ . '/PHPMailer/PHPMailer.php';
@@ -26,7 +12,6 @@ require_once __DIR__ . '/PHPMailer/SMTP.php';
 require_once __DIR__ . '/PHPMailer/Exception.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\SMTP;
 use PHPMailer\PHPMailer\Exception;
 
 // CORS headers for local API
@@ -37,37 +22,28 @@ header('Content-Type: application/json; charset=utf-8');
 
 // Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    logDebug("OPTIONS request received");
     http_response_code(200);
     exit;
 }
 
 // Only allow POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    logDebug("Invalid method: " . $_SERVER['REQUEST_METHOD']);
     http_response_code(405);
     echo json_encode(['success' => false, 'error' => 'Method not allowed']);
     exit;
 }
 
-logDebug("POST request received");
-
 // Get JSON input
 $input = file_get_contents('php://input');
-logDebug("Raw input: " . substr($input, 0, 200));
 
 $data = json_decode($input, true);
-logDebug("Decoded data: " . print_r($data, true));
 
 // Validate required fields
 if (!$data || !isset($data['name']) || !isset($data['email']) || !isset($data['phone'])) {
-    logDebug("Validation failed - missing required fields");
     http_response_code(400);
     echo json_encode(['success' => false, 'error' => 'Missing required fields']);
     exit;
 }
-
-logDebug("Validation passed");
 
 // Sanitize inputs
 $name = filter_var($data['name'], FILTER_SANITIZE_STRING);
@@ -78,19 +54,27 @@ $message = isset($data['message']) ? $data['message'] : '';
 
 // Validate email format
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    logDebug("Email validation failed: " . $email);
     http_response_code(400);
     echo json_encode(['success' => false, 'error' => 'Invalid email format']);
     exit;
 }
 
-logDebug("Email validated: " . $email);
-
 // SMTP Configuration - Hostico Mail Server
 $smtpHost = 'mail.garduri-xmet.ro';
 $smtpPort = 465; // SSL
 $smtpUsername = 'contact@garduri-xmet.ro';
-$smtpPassword = 'Qmwzfxxsfpsd5!';
+$smtpPassword = getenv('XMET_SMTP_PASSWORD');
+if ($smtpPassword === false || $smtpPassword === '') {
+    $passwordFile = dirname(__DIR__, 2) . '/xmet-smtp-password';
+    $smtpPassword = is_readable($passwordFile) ? file_get_contents($passwordFile) : false;
+    $smtpPassword = $smtpPassword === false ? '' : rtrim($smtpPassword, "\r\n");
+}
+if ($smtpPassword === '') {
+    error_log('XMET SMTP password is not configured');
+    http_response_code(503);
+    echo json_encode(['success' => false, 'error' => 'Email service unavailable']);
+    exit;
+}
 $recipientEmail = 'comenzi@xmet.ro';
 
 // Build email body
@@ -110,8 +94,6 @@ $emailBody .= "Trimis de pe garduri-xmet.ro\n";
 $emailBody .= "Data: " . date('Y-m-d H:i:s') . "\n";
 $emailBody .= "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n";
 
-logDebug("Initializing PHPMailer with SMTP...");
-
 try {
     // Create PHPMailer instance
     $mail = new PHPMailer(true);
@@ -125,19 +107,6 @@ try {
     $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS; // Changed to SMTPS for port 465
     $mail->Port       = $smtpPort;
     $mail->CharSet    = 'UTF-8';
-    $mail->SMTPOptions = array(
-        'ssl' => array(
-            'verify_peer' => false,
-            'verify_peer_name' => false,
-            'allow_self_signed' => true
-        )
-    );
-
-    // Enable verbose debug output (optional, comment out in production)
-    // $mail->SMTPDebug = SMTP::DEBUG_SERVER;
-
-    logDebug("SMTP configured - Host: {$smtpHost}, Port: {$smtpPort}");
-
     // --- 1) Email to XMET (internal order) ---
     $mail->setFrom('contact@garduri-xmet.ro', 'XMET Configurator');
     $mail->addAddress($recipientEmail, 'XMET Comenzi');
@@ -148,9 +117,7 @@ try {
     $mail->Subject = '🔔 Cerere Configurator XMET - ' . $name;
     $mail->Body    = $emailBody;
 
-    logDebug("Sending internal order email to XMET...");
     $mail->send();
-    logDebug("SUCCESS: Internal email sent to XMET");
 
     // --- 2) Confirmation email to customer ---
     $customerMail = new PHPMailer(true);
@@ -162,14 +129,6 @@ try {
     $customerMail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
     $customerMail->Port       = $smtpPort;
     $customerMail->CharSet    = 'UTF-8';
-    $customerMail->SMTPOptions = array(
-        'ssl' => array(
-            'verify_peer' => false,
-            'verify_peer_name' => false,
-            'allow_self_signed' => true
-        )
-    );
-
     $customerMail->setFrom('contact@garduri-xmet.ro', 'XMET Garduri & Porți');
     $customerMail->addAddress($email, $name);
     $customerMail->addReplyTo('comenzi@xmet.ro', 'XMET Comenzi');
@@ -222,9 +181,7 @@ try {
     $customerMail->Body    = $customerBody;
     $customerMail->AltBody = "Bună, {$name}!\n\nÎți mulțumim pentru cererea trimisă prin configuratorul XMET.\nAm primit toate detaliile și echipa noastră te va contacta în maxim 24 de ore.\n\nRezumatul cererii:\n{$message}\n\nContact: 0758 415 142 / comenzi@xmet.ro\n\ngarduri-xmet.ro";
 
-    logDebug("Sending confirmation email to customer: {$email}");
     $customerMail->send();
-    logDebug("SUCCESS: Confirmation email sent to customer");
 
     http_response_code(200);
     echo json_encode([
@@ -233,19 +190,10 @@ try {
     ]);
 
 } catch (Exception $e) {
-    logDebug("FAILED: PHPMailer Exception - " . $e->getMessage());
-    logDebug("Error info: " . (isset($mail) ? $mail->ErrorInfo : 'N/A'));
-    logDebug("Stack trace: " . $e->getTraceAsString());
-
+    error_log('XMET SMTP delivery failed');
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'error' => 'Failed to send email',
-        'details' => $e->getMessage(),
-        'error_info' => isset($mail) ? $mail->ErrorInfo : 'PHPMailer not initialized',
-        'line' => $e->getLine(),
-        'file' => basename($e->getFile())
+        'error' => 'Failed to send email'
     ]);
 }
-
-logDebug("=== Email request completed ===");

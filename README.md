@@ -70,16 +70,9 @@ Fișierele pentru producție vor fi generate în folderul `dist/`.
 
 ## 📤 Configurare Email
 
-Pentru a trimite formularele prin email, poți integra:
+Formularul trimite emailuri prin `public/api/send-email.php` folosind SMTP Hostico. Setează `XMET_SMTP_PASSWORD` în mediul de execuție PHP.
 
-1. **EmailJS** (Recomandat pentru început):
-   - Creează cont pe emailjs.com
-   - Configurează un service și template
-   - Adaugă credențialele în `ConfiguratorPage.tsx`
-
-2. **API Backend** (Recomandat pentru producție):
-   - Creează un endpoint API pentru trimiterea email-urilor
-   - Configurează SMTP sau serviciu de email (SendGrid, Mailgun, etc.)
+Dacă hostingul nu permite setarea variabilei, creează fișierul `xmet-smtp-password` în directorul părinte al rădăcinii publice (de exemplu `~/xmet-smtp-password` dacă site-ul se află în `~/public_html`). Pune în fișier doar parola și acordă acces la citire numai contului care rulează PHP. Păstrează fișierul în afara Git și a pachetului de deploy.
 
 ## 🎨 Personalizare
 
